@@ -48,7 +48,9 @@ resource "proxmox_lxc" "container" {
       "chown -R mario:mario /home/mario/.ssh",
       "chmod 700 /home/mario/.ssh",
       "chmod 600 /home/mario/.ssh/authorized_keys",
-      "usermod -aG sudo mario"
+      "usermod -aG sudo mario",
+      "echo 'mario ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/mario",
+      "chmod 440 /etc/sudoers.d/mario"
     ]
   }
 }
