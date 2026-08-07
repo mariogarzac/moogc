@@ -118,3 +118,18 @@ module "monitoring" {
   ssh_public_key        = var.ssh_public_key
   ssh_private_key_path  = var.ssh_private_key_path
 }
+
+module "caddy" {
+  source                = "./containers"
+  vmid                  = "118"
+  hostname              = "caddy"
+  ostemplate            = "local:vztmpl/ubuntu-26.04-standard_26.04-1_amd64.tar.zst"
+  storage               = "vm-ssd"
+  cores                 = 1
+  memory                = 512
+  disk_size             = "5G"
+  ip                    = "192.168.71.118/22"
+  gw                    = "192.168.68.1"
+  ssh_public_key        = var.ssh_public_key
+  ssh_private_key_path  = var.ssh_private_key_path
+}
