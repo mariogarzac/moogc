@@ -1,6 +1,5 @@
 - name: Update and upgrade system
   hosts: homelab
-  become: true
   tasks:
     - name: Update repositories and upgrade packages
       ansible.builtin.apt:
