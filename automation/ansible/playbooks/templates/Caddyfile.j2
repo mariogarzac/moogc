@@ -1,0 +1,63 @@
+{
+    email {{ caddy_acme_email }}
+}
+
+internal.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy https://192.168.71.100:8006 {
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
+
+pihole.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 192.168.71.110:80
+}
+
+gitea.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 192.168.71.112:3000
+}
+
+quartz.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 192.168.71.113:80
+}
+
+blitzed.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 192.168.71.115:80
+}
+
+escalatro.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 192.168.71.116:80
+}
+
+monitoring.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 192.168.71.117:3000
+}
+
+navidrome.moogc.cc {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 192.168.71.119:4533
+}

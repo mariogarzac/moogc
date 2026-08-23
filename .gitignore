@@ -42,3 +42,6 @@ terraform.rc
 
 # Ignore Packer variable files
 variables.pkr.hcl
+
+# CLAUDE files
+CLAUDE.md

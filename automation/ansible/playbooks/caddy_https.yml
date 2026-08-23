@@ -1,0 +1,76 @@
+---
+- name: Configure Caddy for DNS-01 HTTPS via Cloudflare
+  hosts: caddy
+  become: true
+  vars:
+    caddy_acme_email: mariogarzac@proton.me
+    caddy_download_url: "https://caddyserver.com/api/download?os=linux&arch=amd64&p=github.com/caddy-dns/cloudflare"
+
+  tasks:
+    - name: Download Caddy build with the cloudflare DNS plugin
+      ansible.builtin.get_url:
+        url: "{{ caddy_download_url }}"
+        dest: /usr/bin/caddy
+        mode: "0755"
+        force: true
+      notify: restart caddy
+
+    - name: Verify the cloudflare DNS module is present
+      ansible.builtin.command: /usr/bin/caddy list-modules
+      register: caddy_modules
+      changed_when: false
+
+    - name: Fail if cloudflare DNS module is missing from the build
+      ansible.builtin.fail:
+        msg: "Downloaded caddy binary does not include dns.providers.cloudflare"
+      when: "'dns.providers.cloudflare' not in caddy_modules.stdout"
+
+    - name: Deploy Cloudflare API token environment file
+      ansible.builtin.template:
+        src: templates/cloudflare.env.j2
+        dest: /etc/caddy/cloudflare.env
+        owner: root
+        group: caddy
+        mode: "0640"
+      notify: restart caddy
+
+    - name: Ensure systemd drop-in directory exists
+      ansible.builtin.file:
+        path: /etc/systemd/system/caddy.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Deploy systemd drop-in to load the Cloudflare env file
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/caddy.service.d/override.conf
+        content: |
+          [Service]
+          EnvironmentFile=/etc/caddy/cloudflare.env
+        owner: root
+        group: root
+        mode: "0644"
+      notify:
+        - reload systemd
+        - restart caddy
+
+    - name: Deploy Caddyfile
+      ansible.builtin.template:
+        src: templates/Caddyfile.j2
+        dest: /etc/caddy/Caddyfile
+        owner: root
+        group: caddy
+        mode: "0644"
+      notify: restart caddy
+
+  handlers:
+    - name: reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true
+
+    - name: restart caddy
+      ansible.builtin.systemd:
+        name: caddy
+        state: restarted
+        enabled: true

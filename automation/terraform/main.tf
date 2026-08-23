@@ -133,3 +133,18 @@ module "caddy" {
   ssh_public_key        = var.ssh_public_key
   ssh_private_key_path  = var.ssh_private_key_path
 }
+
+module "navidrome" {
+  source                = "./containers"
+  vmid                  = "119"
+  hostname              = "navidrome"
+  ostemplate            = "local:vztmpl/ubuntu-26.04-standard_26.04-1_amd64.tar.zst"
+  storage               = "vm-ssd"
+  cores                 = 2
+  memory                = 512
+  disk_size             = "50G"
+  ip                    = "192.168.71.119/22"
+  gw                    = "192.168.68.1"
+  ssh_public_key        = var.ssh_public_key
+  ssh_private_key_path  = var.ssh_private_key_path
+}
